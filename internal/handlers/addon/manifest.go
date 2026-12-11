@@ -18,17 +18,17 @@ func manifestBody() map[string]any {
 	return map[string]any{
 		"id":          "in.hiotakuv2.moviebox",
 		"version":     "1.0.0",
-		"name":        "MovieBox",
-		"description": "MovieBox catalogue: movies, series and anime with Hindi dubs and subtitles, via Hiotakuv2.",
+		"name":        "HiotakuV2",
+		"description": "HiotakuV2 catalogue: movies, series and anime with Hindi dubs and subtitles.",
 		"types":       []any{"movie", "series"},
 		"idPrefixes":  []any{idPrefix},
 		"resources":   []any{"catalog", "meta", "stream", "subtitles"},
 		"catalogs": []any{
-			map[string]any{"type": "movie", "id": "featured", "name": "MovieBox Movies", "extra": catalogExtra()},
-			map[string]any{"type": "movie", "id": "trending", "name": "MovieBox Trending Movies", "extra": catalogExtra()},
-			map[string]any{"type": "series", "id": "featured", "name": "MovieBox Series", "extra": catalogExtra()},
-			map[string]any{"type": "series", "id": "anime", "name": "MovieBox Anime", "extra": catalogExtra()},
-			map[string]any{"type": "series", "id": "trending", "name": "MovieBox Trending Series", "extra": catalogExtra()},
+			map[string]any{"type": "movie", "id": "featured", "name": "HiotakuV2 Movies", "extra": catalogExtra()},
+			map[string]any{"type": "movie", "id": "trending", "name": "HiotakuV2 Trending Movies", "extra": catalogExtra()},
+			map[string]any{"type": "series", "id": "featured", "name": "HiotakuV2 Series", "extra": catalogExtra()},
+			map[string]any{"type": "series", "id": "anime", "name": "HiotakuV2 Anime", "extra": catalogExtra()},
+			map[string]any{"type": "series", "id": "trending", "name": "HiotakuV2 Trending Series", "extra": catalogExtra()},
 		},
 	}
 }

@@ -17,7 +17,7 @@ func installPageHandler(srv *servercore.Server) http.HandlerFunc {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<title>MovieBox addon for Hiotaku</title>
+<title>HiotakuV2 addon for Hiotaku</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 body{font-family:system-ui,sans-serif;background:#0b0b12;color:#f2f2f5;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
@@ -27,7 +27,7 @@ a.btn{display:block;background:#6c5cff;color:#fff;text-decoration:none;font-weig
 button{background:#1d1d2e;color:#d6d6e8;border:1px solid #34344a;padding:10px 14px;border-radius:10px;cursor:pointer;width:100%}
 code{display:block;background:#0e0e18;border-radius:8px;padding:10px;font-size:12px;word-break:break-all;margin-top:14px;color:#8f8fb0}
 </style></head><body><div class="card">
-<h1>MovieBox</h1>
+<h1>HiotakuV2</h1>
 <p>Movies, series and anime catalogue for Hiotaku — Hindi dubs and subtitles included.</p>
 <a class="btn" id="install" href="` + deepLink + `">Install in Hiotaku</a>
 <button id="copy" type="button">Copy manifest link</button>

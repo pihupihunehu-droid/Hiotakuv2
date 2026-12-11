@@ -75,7 +75,7 @@ func streamHandler(srv *servercore.Server) http.HandlerFunc {
 		description := describeStream(resolved.URL)
 		streams := []any{
 			map[string]any{
-				"name":        "MovieBox",
+				"name":        "HiotakuV2",
 				"description": description,
 				"url":         proxyURL,
 				"behaviorHints": map[string]any{
@@ -83,7 +83,7 @@ func streamHandler(srv *servercore.Server) http.HandlerFunc {
 				},
 			},
 			map[string]any{
-				"name":        "MovieBox Direct",
+				"name":        "HiotakuV2 Direct",
 				"description": description + " · direct",
 				"url":         resolved.URL,
 				"headers": map[string]any{
