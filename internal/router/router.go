@@ -3,6 +3,7 @@ package router
 import (
 	"net/http"
 
+	"hiotakuv2/internal/handlers/addon"
 	"hiotakuv2/internal/handlers/catalog"
 	"hiotakuv2/internal/handlers/detail"
 	"hiotakuv2/internal/handlers/root"
@@ -19,5 +20,6 @@ func New(srv *servercore.Server) http.Handler {
 	search.Register(mux, srv)
 	detail.Register(mux, srv)
 	stream.Register(mux, srv)
+	addon.Register(mux, srv)
 	return corsMiddleware(srv.Config.AllowedOrigins, mux)
 }
