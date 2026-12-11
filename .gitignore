@@ -1,0 +1,7 @@
+# compiled binary (built by Render / go build)
+hiotakuv2_server
+
+# local runtime state
+local_history.json
+*.log
+.env

@@ -1,0 +1,17 @@
+# Render Blueprint - Hiotakuv2 (MovieBox Go API)
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: hiotakuv2
+    env: go
+    plan: free
+    region: singapore
+    buildCommand: go build -o hiotakuv2_server ./cmd/server
+    startCommand: ./hiotakuv2_server
+    healthCheckPath: /health
+    envVars:
+      - key: GO_VERSION
+        value: "1.23.4"
+      # PORT is injected by Render automatically ([render reads it in config]).
+      # CORS_ORIGINS / FRONTEND_URL can be set here if a web frontend on
+      # another origin needs credentialed CORS calls.
