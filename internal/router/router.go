@@ -6,11 +6,9 @@ import (
 	"hiotakuv2/internal/handlers/addon"
 	"hiotakuv2/internal/handlers/catalog"
 	"hiotakuv2/internal/handlers/detail"
-	hentaitvaddon "hiotakuv2/internal/handlers/hentaitv"
 	"hiotakuv2/internal/handlers/root"
 	"hiotakuv2/internal/handlers/search"
 	"hiotakuv2/internal/handlers/stream"
-	"hiotakuv2/internal/hentaitv"
 	"hiotakuv2/internal/servercore"
 )
 
@@ -23,6 +21,5 @@ func New(srv *servercore.Server) http.Handler {
 	detail.Register(mux, srv)
 	stream.Register(mux, srv)
 	addon.Register(mux, srv)
-	hentaitvaddon.Register(mux, hentaitv.New())
 	return corsMiddleware(srv.Config.AllowedOrigins, mux)
 }
