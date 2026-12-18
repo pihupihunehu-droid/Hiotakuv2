@@ -1,15 +1,41 @@
 package moviebox
 
 import (
+	"encoding/base64"
 	"encoding/json"
+	"os"
+	"strings"
 	"sync"
 )
 
 // DefaultGuestToken is the bundled anonymous guest JWT used before the
-// server bootstraps a fresh visitor-login token.
-const DefaultGuestToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjcwNjU5NDg0MTAyMTM4MTYyMzIsInV0cCI6MSwiZXhwIjoxNzkxNzMyMjMzLCJpYXQiOjE3ODM5NTU5MzN9.7iyEzTj4vWAbOF0oXwNnZ0p3Nc1QaO6K9eMiGFyVfGs"
+// server bootstraps a fresh visitor-login token. If visitor-login is blocked
+// by an upstream edge (e.g. a datacenter IP), this keeps the API usable.
+const DefaultGuestToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjc3Njk0NTM2NzIzNjI1Njk5MjAsImV4cCI6MTgwNTM2NDg1OCwiaWF0IjoxNzk3NTg4NTU4fQ.JvVuEgSPeMxI70Fm7ck7wY7ttPY7P5nUsCxLXWzLRJ4"
 
-const defaultGuestUserID = "7065948410213816232"
+const defaultGuestUserID = "7769453672362569920"
+
+// guestCredentials returns the bundled guest token, allowing a long-lived
+// token to be injected with MOVIEBOX_GUEST_TOKEN before the next refresh.
+func guestCredentials() (string, string) {
+	token := os.Getenv("MOVIEBOX_GUEST_TOKEN")
+	if token == "" {
+		return DefaultGuestToken, defaultGuestUserID
+	}
+	userID := ""
+	if parts := strings.Split(token, "."); len(parts) >= 2 {
+		if raw, err := base64.RawURLEncoding.DecodeString(parts[1]); err == nil {
+			var claims map[string]any
+			if json.Unmarshal(raw, &claims) == nil {
+				userID = StringifyParam(claims["uid"])
+			}
+		}
+	}
+	if userID == "" {
+		userID = defaultGuestUserID
+	}
+	return token, userID
+}
 
 // AuthState holds the credentials and device profile for one session.
 // It is safe for concurrent use.
@@ -25,9 +51,10 @@ type AuthState struct {
 
 // NewAuthState creates a guest-mode auth state.
 func NewAuthState() *AuthState {
+	token, userID := guestCredentials()
 	return &AuthState{
-		token:      DefaultGuestToken,
-		userID:     defaultGuestUserID,
+		token:      token,
+		userID:     userID,
 		loggedIn:   true,
 		guestMode:  true,
 		clientInfo: DefaultClientInfo(),
@@ -84,8 +111,7 @@ func (a *AuthState) ClientInfo() map[string]any {
 func (a *AuthState) LoginGuest() {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	a.token = DefaultGuestToken
-	a.userID = defaultGuestUserID
+	a.token, a.userID = guestCredentials()
 	a.loggedIn = true
 	a.guestMode = true
 	a.userInfo = nil

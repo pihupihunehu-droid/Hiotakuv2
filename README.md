@@ -15,6 +15,10 @@ obtains one automatically per session via the official guest
 visitor-login bootstrap (see `internal/session`); clients never need to
 log in. No login/register endpoints are exposed.
 
+If a hosting edge blocks visitor-login, the bundled fallback guest token
+is used. Set `MOVIEBOX_GUEST_TOKEN` to inject a newer fallback token
+without rebuilding; it may also be set in Render's environment.
+
 ## Run
 
 ```bash
