@@ -47,7 +47,7 @@ func catalogHandler(srv *servercore.Server) http.HandlerFunc {
 			rawItems = mapper.ExtractItems(res, 0)
 		} else {
 			switch catalogID {
-			case "featured":
+			case "featured", "all", "latest":
 				tabID := 2 // movies
 				if catalogType == "series" {
 					tabID = 1

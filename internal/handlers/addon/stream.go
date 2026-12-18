@@ -28,12 +28,14 @@ func streamHandler(srv *servercore.Server) http.HandlerFunc {
 
 		var subjectID string
 		season, episode := 1, 1
+		bareSeries := false
 		if reqType == "series" {
 			sid, s, e, ok := parseEpisodeID(rawID)
 			if !ok {
 				// Tolerate a bare title id for series too.
 				if tid, ok2 := parseTitleID(rawID); ok2 {
 					sid = tid
+					bareSeries = true
 				} else {
 					httputil.WriteDetail(w, http.StatusNotFound, "unknown episode id")
 					return
@@ -56,6 +58,14 @@ func streamHandler(srv *servercore.Server) http.HandlerFunc {
 
 		sess := srv.Session(w, r)
 		resolved, ok := stream.ResolveStream(sess.Client, subjectID, season, episode, "", "")
+		if !ok && bareSeries {
+			// Season numbering does not always start at 1. Fall back to the
+			// first episode advertised by the title when given a bare id.
+			if s, e, found := firstAvailableEpisode(sess.Client, subjectID); found {
+				season, episode = s, e
+				resolved, ok = stream.ResolveStream(sess.Client, subjectID, season, episode, "", "")
+			}
+		}
 		if !ok {
 			httputil.WriteDetail(w, http.StatusNotFound, "No streams found.")
 			return

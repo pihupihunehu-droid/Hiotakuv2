@@ -17,13 +17,25 @@ func subtitlesHandler(srv *servercore.Server) http.HandlerFunc {
 		if !ok {
 			return
 		}
+		season := 1
 		if _, present := r.URL.Query()["se"]; present {
-			if _, ok := httputil.QueryInt(w, r, "se", 1); !ok {
+			season, ok = httputil.QueryInt(w, r, "se", 1)
+			if !ok {
 				return
 			}
 		}
 		sess := srv.Session(w, r)
 		client := sess.Client
+
+		// Prefer the same subtitle set the stream resolver exposes (includes
+		// play-info subtitles and the resolved resource's ext-captions).
+		result := resolveStream(client, subjectID, season, episode, "", "")
+		if result.ErrMsg == "" {
+			if subs, ok := result.Payload["subtitles"].([]any); ok && len(subs) > 0 {
+				httputil.WriteJSON(w, http.StatusOK, map[string]any{"code": 0, "data": map[string]any{"list": subs}})
+				return
+			}
+		}
 
 		resourceID := subjectID
 		detRes := client.Request("GET", "/wefeed-mobile-bff/subject-api/get", map[string]any{"subjectId": subjectID}, nil, moviebox.RequestOptions{Headers: captionHeaders})

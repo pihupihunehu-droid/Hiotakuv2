@@ -21,11 +21,13 @@ func subtitlesHandler(srv *servercore.Server) http.HandlerFunc {
 
 		var subjectID string
 		season, episode := 1, 1
+		bareSeries := false
 		if reqType == "series" {
 			sid, s, e, ok := parseEpisodeID(rawID)
 			if !ok {
 				if tid, ok2 := parseTitleID(rawID); ok2 {
 					sid = tid
+					bareSeries = true
 				} else {
 					httputil.WriteJSON(w, http.StatusOK, map[string]any{"subtitles": []any{}})
 					return
@@ -48,6 +50,12 @@ func subtitlesHandler(srv *servercore.Server) http.HandlerFunc {
 
 		sess := srv.Session(w, r)
 		resolved, ok := stream.ResolveStream(sess.Client, subjectID, season, episode, "", "")
+		if !ok && bareSeries {
+			if s, e, found := firstAvailableEpisode(sess.Client, subjectID); found {
+				season, episode = s, e
+				resolved, ok = stream.ResolveStream(sess.Client, subjectID, season, episode, "", "")
+			}
+		}
 		if !ok {
 			httputil.WriteJSON(w, http.StatusOK, map[string]any{"subtitles": []any{}})
 			return
