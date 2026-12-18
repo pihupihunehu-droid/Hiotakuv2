@@ -17,4 +17,5 @@ func Register(mux *http.ServeMux, srv *servercore.Server) {
 	}
 	mux.HandleFunc("GET /health", health)
 	mux.HandleFunc("GET /healthz", health)
+	mux.HandleFunc("GET /debug/upstream", debugUpstreamHandler(srv))
 }
