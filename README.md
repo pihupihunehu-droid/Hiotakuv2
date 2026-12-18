@@ -30,6 +30,11 @@ go build -o hiotakuv2_server ./cmd/server && ./hiotakuv2_server
 Listens on `0.0.0.0:8000` by default. Override with `PORT`, `HOST` or
 `ADDR`. `CORS_ORIGINS` / `FRONTEND_URL` extend the CORS allow list.
 
+Deploy in Oregon or Frankfurt. The upstream gateway returns
+`403 Service not available in current region` from Render's Singapore
+region; Render cannot change an existing service's region, so create a new
+service in a supported region if needed.
+
 ## Structure
 
 ```

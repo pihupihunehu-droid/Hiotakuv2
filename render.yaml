@@ -5,7 +5,7 @@ services:
     name: hiotakuv2
     env: go
     plan: free
-    region: singapore
+    region: oregon
     buildCommand: go build -o hiotakuv2_server ./cmd/server
     startCommand: ./hiotakuv2_server
     healthCheckPath: /health
