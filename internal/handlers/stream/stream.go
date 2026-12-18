@@ -82,6 +82,11 @@ func streamHandler(srv *servercore.Server) http.HandlerFunc {
 		quality := r.URL.Query().Get("quality")
 		resourceID := r.URL.Query().Get("resource_id")
 		sess := srv.Session(w, r)
+		if season <= 0 || episode <= 0 {
+			if s, e, found := FirstAvailableEpisode(sess.Client, subjectID); found {
+				season, episode = s, e
+			}
+		}
 		result := resolveStream(sess.Client, subjectID, season, episode, quality, resourceID)
 		if result.ErrMsg != "" {
 			httputil.WriteDetail(w, result.Status, result.ErrMsg)

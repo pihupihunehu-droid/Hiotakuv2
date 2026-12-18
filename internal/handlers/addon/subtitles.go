@@ -51,7 +51,7 @@ func subtitlesHandler(srv *servercore.Server) http.HandlerFunc {
 		sess := srv.Session(w, r)
 		resolved, ok := stream.ResolveStream(sess.Client, subjectID, season, episode, "", "")
 		if !ok && bareSeries {
-			if s, e, found := firstAvailableEpisode(sess.Client, subjectID); found {
+			if s, e, found := stream.FirstAvailableEpisode(sess.Client, subjectID); found {
 				season, episode = s, e
 				resolved, ok = stream.ResolveStream(sess.Client, subjectID, season, episode, "", "")
 			}

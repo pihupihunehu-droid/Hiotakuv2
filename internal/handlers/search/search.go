@@ -12,10 +12,7 @@ import (
 // GET /search?q=... — keyword search across the catalogue.
 func searchHandler(srv *servercore.Server) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		q, present := httputil.RequiredQuery(w, r, "q")
-		if !present {
-			return
-		}
+		q := r.URL.Query().Get("q")
 		page, ok := httputil.QueryInt(w, r, "page", 1)
 		if !ok {
 			return

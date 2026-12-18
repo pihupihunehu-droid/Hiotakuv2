@@ -8,7 +8,6 @@ import (
 
 	"hiotakuv2/internal/httputil"
 	"hiotakuv2/internal/mapper"
-	"hiotakuv2/internal/moviebox"
 	"hiotakuv2/internal/servercore"
 )
 
@@ -216,23 +215,4 @@ func buildVideos(subjectID string, res map[string]any, poster string) []any {
 		}
 	}
 	return videos
-}
-
-// firstAvailableEpisode returns the first season/episode advertised by the
-// upstream episode list. Some series start at season 13 (e.g. Bigg Boss),
-// so assuming (1,1) for a bare title id would return "No streams found".
-func firstAvailableEpisode(client *moviebox.Client, subjectID string) (int, int, bool) {
-	epRes := client.GetEpisodeList(subjectID)
-	for _, video := range buildVideos(subjectID, epRes, "") {
-		vm, ok := video.(map[string]any)
-		if !ok {
-			continue
-		}
-		season, err1 := strconv.Atoi(mapper.Str(vm["season"]))
-		episode, err2 := strconv.Atoi(mapper.Str(vm["episode"]))
-		if err1 == nil && err2 == nil && season > 0 && episode > 0 {
-			return season, episode, true
-		}
-	}
-	return 0, 0, false
 }

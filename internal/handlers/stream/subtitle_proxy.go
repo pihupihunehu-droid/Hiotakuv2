@@ -9,11 +9,15 @@ import (
 	"hiotakuv2/internal/servercore"
 )
 
-// GET /sub-proxy?u=... — proxies external subtitles to bypass CORS.
+// GET /sub-proxy?u=... (or ?url=...) — proxies external subtitles to bypass CORS.
 func subtitleProxyHandler(srv *servercore.Server) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		u, present := httputil.RequiredQuery(w, r, "u")
-		if !present {
+		u := r.URL.Query().Get("u")
+		if u == "" {
+			u = r.URL.Query().Get("url")
+		}
+		if u == "" {
+			httputil.WriteValidationError(w, "query", "u", "Field required", "missing")
 			return
 		}
 		req, err := http.NewRequest("GET", u, nil)

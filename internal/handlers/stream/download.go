@@ -37,6 +37,11 @@ func downloadHandler(srv *servercore.Server) http.HandlerFunc {
 		}
 		sess := srv.Session(w, r)
 		client := sess.Client
+		if season <= 0 || episode <= 0 {
+			if s, e, found := FirstAvailableEpisode(client, subjectID); found {
+				season, episode = s, e
+			}
+		}
 
 		var data map[string]any
 		var streams []map[string]any
@@ -53,6 +58,19 @@ func downloadHandler(srv *servercore.Server) http.HandlerFunc {
 			pRes := client.PlayInfo(subjectID, season, episode, "")
 			data = servercore.DataOf(pRes)
 			streams = asStreamMaps(append(slist(data, "streamList"), slist(data, "streams")...))
+		}
+		if len(streams) == 0 {
+			// Last resort: reuse the playback resolver, which also tries
+			// resource mirrors and legacy play-info variants.
+			resolved := resolveStream(client, subjectID, season, episode, quality, "")
+			if resolved.ErrMsg == "" && resolved.Payload != nil {
+				if u := sstr(resolved.Payload, "url"); u != "" {
+					streams = []map[string]any{{
+						"url":        u,
+						"signCookie": sstr(resolved.Payload, "cookie"),
+					}}
+				}
+			}
 		}
 		if len(streams) == 0 {
 			httputil.WriteDetail(w, http.StatusNotFound, "No downloadable mirrors found")

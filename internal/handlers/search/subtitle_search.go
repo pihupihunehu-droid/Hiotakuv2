@@ -2,6 +2,7 @@ package search
 
 import (
 	"net/http"
+	"strings"
 
 	"hiotakuv2/internal/httputil"
 	"hiotakuv2/internal/moviebox"
@@ -16,8 +17,9 @@ var subtitleSearchHeaders = map[string]string{
 // GET /subtitles/search?query=... — external subtitle search.
 func subtitleSearchHandler(srv *servercore.Server) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		query, present := httputil.RequiredQuery(w, r, "query")
-		if !present {
+		query := r.URL.Query().Get("query")
+		if strings.TrimSpace(query) == "" {
+			httputil.WriteJSON(w, http.StatusOK, map[string]any{"code": 0, "data": map[string]any{"list": []any{}}})
 			return
 		}
 		sess := srv.Session(w, r)

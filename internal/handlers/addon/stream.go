@@ -61,7 +61,7 @@ func streamHandler(srv *servercore.Server) http.HandlerFunc {
 		if !ok && bareSeries {
 			// Season numbering does not always start at 1. Fall back to the
 			// first episode advertised by the title when given a bare id.
-			if s, e, found := firstAvailableEpisode(sess.Client, subjectID); found {
+			if s, e, found := stream.FirstAvailableEpisode(sess.Client, subjectID); found {
 				season, episode = s, e
 				resolved, ok = stream.ResolveStream(sess.Client, subjectID, season, episode, "", "")
 			}
